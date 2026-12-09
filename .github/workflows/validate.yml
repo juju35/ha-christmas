@@ -114,7 +114,7 @@ jobs:
                   for mode in ("light", "dark"):
                       m = {**{k: v for k, v in vars.items() if k != "modes"}, **(vars["modes"].get(mode) or {})}
                       pages = [parse(m["primary-background-color"])]
-                      pages += [parse(x) for x in re.findall(r"#[0-9a-fA-F]{6}", str(m.get("lovelace-background", "")))]
+                      pages += [parse(x) for x in re.findall(r"#[0-9a-fA-F]{6}", str(m.get("ha-panel-background", "")) + str(m.get("lovelace-background", "")))]
                       card = parse(m.get("ha-card-background", m.get("card-background-color")))
                       cards = [over(card, p) for p in pages]
                       bgs = {f"card over page stop {i}": c for i, c in enumerate(cards)}

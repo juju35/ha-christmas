@@ -61,7 +61,7 @@ def page(v: dict) -> str:
     scenes = "".join(f'<span class="chip{" on" if k == 0 else ""}">{s}</span>' for k, s in enumerate(SCENES))
     return f"""<!doctype html><html><head><meta charset="utf-8"><style>
 html,body{{margin:0;height:100%}}
-body{{{css};background:var(--lovelace-background);font-family:Inter,Roboto,system-ui,sans-serif;color:var(--primary-text-color)}}
+body{{{css};background:var(--ha-panel-background);font-family:Inter,Roboto,system-ui,sans-serif;color:var(--primary-text-color)}}
 header{{height:56px;display:flex;align-items:center;padding:0 24px;font-size:20px;font-weight:500;
 background:var(--app-header-background-color);color:var(--app-header-text-color);border-bottom:var(--app-header-border-bottom)}}
 main{{padding:24px;max-width:780px;display:flex;flex-direction:column;gap:12px}}

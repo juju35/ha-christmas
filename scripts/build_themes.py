@@ -2,7 +2,8 @@
 """Build themes/christmas.yaml from the palettes and drawings below.
 
 The animated scenery (Santa's sleigh, the decorated tree with its twinkling lights, falling snow,
-snowy ground) is drawn here as SVG and embedded in `lovelace-background` as data URIs, so the theme
+snowy ground) is drawn here as SVG and embedded in `ha-panel-background` as data URIs — the
+background Home Assistant (2026.12+) paints behind every page: dashboards, Settings, side panels — so the theme
 stays a single YAML file that the Marketplace installs without any `/local/` asset. The animations
 use SMIL, which browsers run inside SVG background images.
 
@@ -158,34 +159,101 @@ def twinkle(delay: float, dur: float = 1.6, animated: bool = True) -> str:
             f'begin="{delay}s" repeatCount="indefinite"/>')
 
 
-def sleigh(mode: str) -> str:
-    """Santa, his sleigh and two reindeer, 230 x 50 units, facing right."""
-    if mode != "color":  # one-colour silhouette
-        c = mode
-        return (
-            f'<g fill="{c}"><ellipse cx="22" cy="30" rx="12" ry="5"/><rect x="14" y="33" width="2" height="9"/>'
-            f'<rect x="28" y="33" width="2" height="9"/><circle cx="35" cy="24" r="4"/>'
-            f'<ellipse cx="72" cy="30" rx="12" ry="5"/><rect x="64" y="33" width="2" height="9"/>'
-            f'<rect x="78" y="33" width="2" height="9"/><circle cx="85" cy="24" r="4"/>'
-            f'<path d="M124 22h46q14 0 14 14v4h-58q-8 0-8-8z"/><path d="M150 22q-2-14 10-16q12 2 10 16z"/>'
-            f'<circle cx="160" cy="10" r="4.5"/><path d="M154 7q6-9 13 0z"/><rect x="132" y="12" width="14" height="12" rx="2"/></g>'
-            f'<path d="M34 20l-3-8M36 20l2-8M84 20l-3-8M86 20l2-8M8 30q30 6 70 0M84 30q20 4 40 0M118 44h70q8 0 10-6" '
-            f'stroke="{c}" stroke-width="1.6" fill="none"/><circle cx="39" cy="24" r="2" fill="#ff3b30"/>'
-        )
+SLEIGH_COLORS = {
+    "fur": "#8a5a33", "belly": "#c89a6a", "antler": "#d9b98c", "hoof": "#3b2a1c",
+    "harness": "#b3122a", "bell": "#f2c14e", "body": "#d62839", "body_dark": "#9e1426",
+    "gold": "#f2c14e", "runner": "#e9b949", "coat": "#d62839", "coat_dark": "#a3172b",
+    "fur_white": "#ffffff", "skin": "#f5cba7", "cheek": "#f08a8a", "beard": "#ffffff",
+    "belt": "#2b1b14", "mitten": "#1f6b3a", "sack": "#8b5e3c", "sack_dark": "#6e4729",
+    "gift1": "#2f9e5b", "gift2": "#3b82f6", "ribbon": "#f2c14e", "eye": "#2b1b14",
+    "rein": "#f2c14e", "sparkle": "#ffe08a",
+}
+
+
+def _reindeer(c: dict, x: float, y: float, rudolph: bool, animated: bool, phase: float) -> str:
+    """A leaping reindeer facing right, about 70 x 60 units, legs galloping when animated."""
+    legs_a = (f'<g stroke="{c["fur"]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">'
+              '<path d="M45 35L57 44L63 42"/><path d="M40 37L50 47L55 49"/>'
+              '<path d="M15 35L4 42L-2 40"/><path d="M19 37L9 47L4 48"/></g>'
+              f'<g fill="{c["hoof"]}"><circle cx="63" cy="42" r="1.8"/><circle cx="55" cy="49" r="1.8"/>'
+              '<circle cx="-2" cy="40" r="1.8"/><circle cx="4" cy="48" r="1.8"/></g>')
+    legs_b = (f'<g stroke="{c["fur"]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none">'
+              '<path d="M45 35L50 45L57 47"/><path d="M40 37L44 47L50 50"/>'
+              '<path d="M15 35L18 45L12 49"/><path d="M19 37L24 46L19 50"/></g>'
+              f'<g fill="{c["hoof"]}"><circle cx="57" cy="47" r="1.8"/><circle cx="50" cy="50" r="1.8"/>'
+              '<circle cx="12" cy="49" r="1.8"/><circle cx="19" cy="50" r="1.8"/></g>')
+    if animated:
+        legs = (f'<g>{legs_a}<animate attributeName="opacity" values="1;0" dur="0.7s" begin="{phase}s" calcMode="discrete" repeatCount="indefinite"/></g>'
+                f'<g opacity="0">{legs_b}<animate attributeName="opacity" values="0;1" dur="0.7s" begin="{phase}s" calcMode="discrete" repeatCount="indefinite"/></g>')
+    else:
+        legs = legs_a
+    nose = c["harness"] if not rudolph else "#ff2a2a"
+    glow = f'<circle cx="70" cy="9" r="6" fill="#ff4d4d" opacity="0.35"/>' if rudolph else ""
     return (
-        '<path d="M8 30q30 6 70 0M84 30q20 4 40 0" stroke="#c9a24a" stroke-width="1" fill="none"/>'
-        '<g fill="#8a5a33"><ellipse cx="22" cy="30" rx="12" ry="5"/><rect x="14" y="33" width="2" height="9"/>'
-        '<rect x="28" y="33" width="2" height="9"/><circle cx="35" cy="24" r="4"/>'
-        '<ellipse cx="72" cy="30" rx="12" ry="5"/><rect x="64" y="33" width="2" height="9"/>'
-        '<rect x="78" y="33" width="2" height="9"/><circle cx="85" cy="24" r="4"/></g>'
-        '<path d="M34 20l-3-8M36 20l2-8M84 20l-3-8M86 20l2-8" stroke="#c9a27a" stroke-width="1.4"/>'
-        '<circle cx="39" cy="24" r="1.8" fill="#ff3b30"/>'
-        '<path d="M124 22h46q14 0 14 14v4h-58q-8 0-8-8z" fill="#d62839"/>'
-        '<path d="M118 44h70q8 0 10-6" stroke="#e9b949" stroke-width="2" fill="none"/>'
-        '<path d="M150 22q-2-14 10-16q12 2 10 16z" fill="#d62839"/><circle cx="160" cy="10" r="4.5" fill="#f5d0b0"/>'
-        '<path d="M155 12q5 8 10 0" fill="#fff"/><path d="M154 7q6-9 13 0z" fill="#d62839"/>'
-        '<circle cx="168" cy="4" r="2" fill="#fff"/>'
-        '<rect x="132" y="12" width="14" height="12" rx="2" fill="#2f9e5b"/><rect x="138" y="12" width="2" height="12" fill="#e9b949"/>'
+        f'<g transform="translate({x} {y})">{legs}'
+        f'<path d="M6 26Q2 22 6 19Q10 22 9 26Z" fill="{c["fur_white"]}"/>'
+        f'<ellipse cx="30" cy="29" rx="23" ry="10.5" fill="{c["fur"]}" transform="rotate(-8 30 29)"/>'
+        f'<ellipse cx="30" cy="34" rx="15" ry="4" fill="{c["belly"]}" transform="rotate(-8 30 34)"/>'
+        f'<path d="M44 27Q48 15 55 6L62 9Q57 19 52 31Z" fill="{c["fur"]}"/>'
+        f'<ellipse cx="62" cy="7" rx="8" ry="5" fill="{c["fur"]}" transform="rotate(18 62 7)"/>'
+        f'<ellipse cx="68" cy="10" rx="4.2" ry="3.2" fill="{c["belly"]}"/>'
+        f'<path d="M57 2Q53 -3 51 1Q54 3 57 4Z" fill="{c["fur"]}"/>'
+        f'<circle cx="63" cy="5" r="1.2" fill="{c["eye"]}"/>'
+        f'{glow}<circle cx="70.5" cy="9.5" r="2.4" fill="{nose}"/>'
+        f'<path d="M59 1C57 -6 53 -10 48 -12M55 -6L51 -10M56 -3L52 -4M62 1C63 -6 67 -10 71 -12M64 -6L68 -9M63 -3L67 -3" '
+        f'stroke="{c["antler"]}" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+        f'<path d="M37 19Q35 29 37 39" stroke="{c["harness"]}" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+        f'<path d="M48 22Q42 26 37 27" stroke="{c["harness"]}" stroke-width="2.4" fill="none"/>'
+        f'<g fill="{c["bell"]}"><circle cx="36.5" cy="25" r="2"/><circle cx="36.2" cy="31" r="2"/><circle cx="36.6" cy="37" r="2"/></g>'
+        "</g>"
+    )
+
+
+def sleigh(mode: str, animated: bool = True) -> str:
+    """Santa in his sleigh pulled by two reindeer, flying right; about 320 x 110 units."""
+    c = dict(SLEIGH_COLORS)
+    if mode != "color":  # one-colour silhouette, Rudolph's nose still glows
+        c = {k: mode for k in c}
+    sparkles = ""
+    for i, (sx, sy, r) in enumerate([(-14, 70, 4), (-38, 58, 3), (-60, 76, 3.5), (-84, 62, 2.5), (-104, 72, 2)]):
+        star = (f'<path d="M{sx} {sy - r * 2}L{sx + r * 0.5} {sy - r * 0.5}L{sx + r * 2} {sy}L{sx + r * 0.5} {sy + r * 0.5}'
+                f'L{sx} {sy + r * 2}L{sx - r * 0.5} {sy + r * 0.5}L{sx - r * 2} {sy}L{sx - r * 0.5} {sy - r * 0.5}Z" '
+                f'fill="{c["sparkle"]}" opacity="{1 - i * 0.16:.2f}">')
+        sparkles += star + (twinkle(i * 0.25, 1.2, animated) if animated else "") + "</path>"
+    reindeer = _reindeer(c, 158, 50, False, animated, 0.35) + _reindeer(c, 232, 38, True, animated, 0)
+    return (
+        f'<g>{sparkles}</g>'
+        f'<path d="M112 50Q170 58 195 70M112 50Q200 50 268 58" stroke="{c["rein"]}" stroke-width="1.3" fill="none"/>'
+        + reindeer +
+        # gift sack behind Santa
+        f'<path d="M22 54Q16 30 34 22Q50 18 56 34Q60 48 54 56Z" fill="{c["sack"]}"/>'
+        f'<path d="M34 22Q40 30 38 50" stroke="{c["sack_dark"]}" stroke-width="2" fill="none"/>'
+        f'<rect x="28" y="12" width="13" height="12" rx="1.5" fill="{c["gift1"]}" transform="rotate(-12 34 18)"/>'
+        f'<rect x="33.5" y="11" width="2.4" height="13" fill="{c["ribbon"]}" transform="rotate(-12 34 18)"/>'
+        f'<rect x="42" y="16" width="11" height="10" rx="1.5" fill="{c["gift2"]}" transform="rotate(10 47 21)"/>'
+        f'<rect x="46.5" y="15" width="2.2" height="11" fill="{c["ribbon"]}" transform="rotate(10 47 21)"/>'
+        # Santa
+        f'<path d="M66 64Q62 40 76 34Q92 30 98 44Q102 56 100 64Z" fill="{c["coat"]}"/>'
+        f'<path d="M66 60H100V66H66Z" fill="{c["belt"]}"/><rect x="80" y="59.5" width="7" height="7" rx="1" fill="none" stroke="{c["gold"]}" stroke-width="1.6"/>'
+        f'<path d="M94 42Q104 44 112 50" stroke="{c["coat"]}" stroke-width="7" stroke-linecap="round" fill="none"/>'
+        f'<path d="M106 47L109 49" stroke="{c["fur_white"]}" stroke-width="7" stroke-linecap="round"/>'
+        f'<circle cx="113" cy="50.5" r="3.6" fill="{c["mitten"]}"/>'
+        f'<circle cx="88" cy="24" r="8" fill="{c["skin"]}"/>'
+        f'<circle cx="92.5" cy="26" r="2" fill="{c["cheek"]}" opacity="0.8"/>'
+        f'<circle cx="91" cy="22" r="1.1" fill="{c["eye"]}"/>'
+        f'<path d="M80 26Q80 44 90 44Q99 42 97 27Q93 31 88 29Q84 31 80 26Z" fill="{c["beard"]}"/>'
+        f'<path d="M86 28Q90 25 95 28Q91 31 86 28Z" fill="{c["beard"]}"/>'
+        f'<path d="M79 19Q80 6 92 8Q99 10 97 18Z" fill="{c["coat"]}"/>'
+        f'<path d="M80 9Q72 6 68 16" stroke="{c["coat"]}" stroke-width="5" stroke-linecap="round" fill="none"/>'
+        f'<circle cx="67" cy="18" r="3.6" fill="{c["fur_white"]}"/>'
+        f'<rect x="78" y="16.5" width="20" height="4.5" rx="2.2" fill="{c["fur_white"]}"/>'
+        # sleigh body and runner
+        f'<path d="M14 58Q8 58 9 66L14 88Q16 95 25 95H106Q122 95 128 80Q136 60 146 56Q151 54 148 49Q138 47 128 59Q120 69 108 69H46Q44 58 14 58Z" fill="{c["body"]}"/>'
+        f'<path d="M16 84H120Q116 95 106 95H25Q17 95 16 88Z" fill="{c["body_dark"]}"/>'
+        f'<path d="M12 59Q44 57 47 69H108Q120 69 128 59Q138 47 148 49" stroke="{c["gold"]}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        f'<path d="M36 76Q44 70 52 76Q60 82 68 76M76 76Q84 70 92 76" stroke="{c["gold"]}" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+        f'<path d="M30 95V103M100 95V103" stroke="{c["runner"]}" stroke-width="2.4"/>'
+        f'<path d="M4 103H124Q142 103 144 90Q145 82 137 83" stroke="{c["runner"]}" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
     )
 
 
@@ -219,43 +287,77 @@ def sky_svg(s: dict, animated: bool = True) -> str:
         parts.append(
             '<g><animateTransform attributeName="transform" type="translate" values="-420 300;1900 240" dur="30s" repeatCount="indefinite"/>'
             '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/>'
-            f'<g transform="scale(1.6)">{sleigh(s["sleigh"])}</g></g></g>'
+            f'<g transform="scale(1.3)">{sleigh(s["sleigh"])}</g></g></g>'
         )
     else:  # still scene: settled snow field, Santa caught in mid-flight
         parts.append(f'<g fill="{s["snow"]}" opacity="{s["snow_opacity"]}"{stroke}>{field}</g>')
-        parts.append(f'<g transform="translate(500 270) scale(1.6)">{sleigh(s["sleigh"])}</g>')
+        parts.append(f'<g transform="translate(1010 300) scale(1.3)">{sleigh(s["sleigh"], False)}</g>')
     parts.append("</svg>")
     return "".join(parts)
 
 
+def _tier(cx: float, top: float, bottom: float, w: float, scallops: int) -> tuple[str, str]:
+    """A tier of branches: soft sides, scalloped lower edge; returns (outline, lower edge) paths."""
+    h = bottom - top
+    left = f"M{cx} {top}C{cx - w * 0.3:.1f} {top + h * 0.45:.1f} {cx - w * 0.8:.1f} {bottom - h * 0.15:.1f} {cx - w:.1f} {bottom:.1f}"
+    step = 2 * w / scallops
+    edge = "".join(f"Q{cx - w + step * (i + 0.5):.1f} {bottom + 9:.1f} {cx - w + step * (i + 1):.1f} {bottom:.1f}" for i in range(scallops))
+    right = f"C{cx + w * 0.8:.1f} {bottom - h * 0.15:.1f} {cx + w * 0.3:.1f} {top + h * 0.45:.1f} {cx} {top}Z"
+    return left + edge + right, f"M{cx - w:.1f} {bottom:.1f}" + edge
+
+
 def tree_svg(t: dict, animated: bool = True) -> str:
-    """Decorated Christmas tree, 120 x 170 units: baubles, garlands, twinkling lights, star."""
+    """Decorated Christmas tree, 200 x 300 units: four soft tiers, tinsel garlands with glowing
+    bulbs, shiny baubles, a glowing star, and a wooden tub (or presents)."""
     op = t.get("needles_opacity", 1)
-    outline = f' stroke="{t["outline"]}" stroke-width="1.2"' if t.get("outline") else ""
-    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 170">',
-         f'<rect x="52" y="140" width="16" height="22" fill="{t["trunk"]}"/>',
-         f'<path d="M60 18L95 70H80L108 112H86L114 146H6L34 112H12L40 70H25Z" fill="{t["needles"]}" fill-opacity="{op}"{outline}/>']
-    if t.get("shade"):
-        p.append(f'<path d="M60 18L95 70H80L60 40ZM80 70L108 112H86L72 90ZM86 112L114 146H90L78 124Z" fill="{t["shade"]}"/>')
-    if t.get("snow"):
-        p.append('<path d="M14 66q16-6 18 0M86 64q10-6 20 2M8 108q14-6 22 0M92 106q12-6 20 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>')
-    p.append(f'<path d="M32 66Q60 82 90 64M22 106Q60 126 100 104M14 140Q60 160 108 138" stroke="{t["garland"]}" stroke-width="1.3" fill="none"/>')
-    spots = [
-        [(40, 70), (74, 72), (30, 112), (82, 114), (24, 146), (96, 144)],
-        [(56, 76), (48, 118), (100, 108), (60, 152), (20, 108)],
-        [(86, 66), (66, 120), (40, 150), (82, 152), (46, 74)],
-    ]
-    lights = t["lights"]
-    for k, group in enumerate(spots):
-        dots = "".join(f'<circle cx="{x}" cy="{y}" r="3" fill="{lights[(k + i) % len(lights)]}"/>' for i, (x, y) in enumerate(group))
-        p.append(f"<g>{dots}{twinkle(k * 0.5, animated=animated)}</g>")
+    outline = f' stroke="{t["outline"]}" stroke-width="1.6"' if t.get("outline") else ""
+    tiers = [(150, 258, 96, 7), (102, 206, 78, 6), (58, 152, 60, 5), (22, 98, 40, 4)]
+    p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300">']
+    # trunk and tub
+    p.append(f'<rect x="90" y="250" width="20" height="24" fill="{t["trunk"]}"/>')
+    if not t.get("gifts"):
+        p.append(f'<path d="M70 268H130L124 296H76Z" fill="{t["trunk"]}"/>'
+                 f'<path d="M71 274H129M73 286H127" stroke="{t["garland"]}" stroke-width="2.4"/>')
+    for top, bottom, w, n in tiers:
+        body, edge = _tier(100, top, bottom, w, n)
+        p.append(f'<path d="{body}" fill="{t["needles"]}" fill-opacity="{op}"{outline}/>')
+        if t.get("shade"):
+            h = bottom - top
+            p.append(f'<path d="M100 {top}C{100 + w * 0.3:.1f} {top + h * 0.45:.1f} {100 + w * 0.8:.1f} {bottom - h * 0.15:.1f} {100 + w:.1f} {bottom:.1f}'
+                     f'Q{100 + w * 0.5:.1f} {bottom + 9:.1f} {100 + w * 0.2:.1f} {bottom + 2:.1f}Q{100 + w * 0.35:.1f} {top + h * 0.5:.1f} 100 {top}Z" fill="{t["shade"]}"/>')
+        if t.get("snow"):
+            p.append(f'<path d="{edge}" stroke="#ffffff" stroke-width="4.5" fill="none" stroke-linecap="round"/>')
+    # tinsel garlands with bulbs
+    lights, groups = t["lights"], ["", "", ""]
+    for k, (top, bottom, w, _) in enumerate(tiers[::-1]):
+        y0, x0, x1 = top + (bottom - top) * 0.62, 100 - w * 0.62, 100 + w * 0.62
+        y1, ctrl = y0 + 8, y0 + 24
+        p.append(f'<path d="M{x0:.1f} {y0:.1f}Q100 {ctrl:.1f} {x1:.1f} {y1:.1f}" stroke="{t["garland"]}" stroke-width="2" fill="none" stroke-dasharray="1 2.4" stroke-linecap="round"/>')
+        count = 4 + k
+        for i in range(count):
+            u = (i + 0.5) / count
+            bx = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * 100 + u * u * x1
+            by = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * ctrl + u * u * y1
+            col = lights[(i + k) % len(lights)]
+            groups[(i + k) % 3] += (f'<circle cx="{bx:.1f}" cy="{by + 3:.1f}" r="7" fill="{col}" opacity="0.28"/>'
+                                    f'<circle cx="{bx:.1f}" cy="{by + 3:.1f}" r="3.4" fill="{col}"/>')
+    for k, g in enumerate(groups):
+        p.append(f"<g>{g}{twinkle(k * 0.5, 1.6, animated)}</g>")
+    # baubles with a highlight
     balls = t["balls"]
-    for i, (x, y, r) in enumerate([(62, 96, 5), (38, 130, 5), (90, 128, 5), (60, 56, 4), (44, 92, 3.5), (78, 104, 3.5)]):
-        p.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/>')
-    p.append(f'<path d="M60 3l3.5 7.5 8 .8-6 5.4 1.8 8-7.3-4.2-7.3 4.2 1.8-8-6-5.4 8-.8z" fill="{t["star"]}">{twinkle(0, 2.4, animated)}</path>')
+    for i, (x, y, r) in enumerate([(84, 80, 6), (114, 128, 7.5), (78, 176, 7.5), (126, 186, 6.5), (98, 232, 8), (60, 238, 7), (142, 240, 7), (104, 160, 5.5)]):
+        p.append(f'<rect x="{x - 2}" y="{y - r - 3}" width="4" height="3" fill="{t["garland"]}"/>'
+                 f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/>'
+                 f'<circle cx="{x - r * 0.35:.1f}" cy="{y - r * 0.35:.1f}" r="{r * 0.28:.1f}" fill="#ffffff" opacity="0.75"/>')
+    # star with a glow
+    star = "M100 0L105.3 11.7 118 13 108.5 21.6 111.2 34 100 27.6 88.8 34 91.5 21.6 82 13 94.7 11.7Z"
+    p.append(f'<circle cx="100" cy="19" r="20" fill="{t["star"]}" opacity="0.25">{twinkle(0, 2.4, animated)}</circle>'
+             f'<path d="{star}" fill="{t["star"]}"/>')
     if t.get("gifts"):
-        p.append('<rect x="8" y="150" width="20" height="16" rx="2" fill="#c8102e"/><rect x="17" y="150" width="3" height="16" fill="#e0a526"/>'
-                 '<rect x="92" y="148" width="22" height="18" rx="2" fill="#2f8f5b"/><rect x="101" y="148" width="3" height="18" fill="#ffffff"/>')
+        p.append('<rect x="40" y="262" width="40" height="32" rx="3" fill="#c8102e"/><rect x="57" y="262" width="6" height="32" fill="#e0a526"/>'
+                 '<path d="M60 262Q50 250 54 248Q60 248 60 262Q60 248 66 248Q70 250 60 262Z" fill="#e0a526"/>'
+                 '<rect x="118" y="268" width="46" height="26" rx="3" fill="#2f8f5b"/><rect x="138" y="268" width="6" height="26" fill="#ffffff"/>'
+                 '<rect x="88" y="274" width="26" height="20" rx="2" fill="#2b6fd6"/><rect x="99" y="274" width="4" height="20" fill="#f2c14e"/>')
     p.append("</svg>")
     return "".join(p)
 
@@ -289,7 +391,9 @@ def ground_svg(g: dict, animated: bool = True) -> str:
 
 
 def data_uri(svg: str) -> str:
-    return "data:image/svg+xml," + quote(svg, safe=" =:/;,()-._~!*")
+    """SVG as a compact data URI: single-quoted attributes, only the characters that must be
+    escaped are (`<`, `>`, `#`, `%`…)."""
+    return "data:image/svg+xml," + quote(svg.replace('"', "'"), safe=" ='\":/;,()-._~!*")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -302,10 +406,9 @@ def rgb(color: str) -> str:
 def background(v: dict, animated: bool = True) -> str:
     """Four layers: tree, snowy ground, sky, gradient.
 
-    Sizes and positions are in viewport units, measured from the top: where `fixed` is honoured
-    the scenery stays put behind the dashboard; where it is not (Safari on iPhone / iPad, so the
-    companion app) the layers are still laid out on the first screen and scroll with the page,
-    instead of being stretched over the whole dashboard height.
+    Home Assistant paints `ha-panel-background` on a fixed layer the size of the window, so sizes
+    and positions are in viewport units, measured from the top; the scenery stays put behind every
+    page, Safari on iPhone / iPad included.
     """
     page = v["page"]
     tree = "min(46vh, 440px)"
@@ -379,9 +482,11 @@ def mode_block(mode: str, v: dict, animated: bool) -> list[str]:
     rows = [
         ("# Accent: Christmas red", None),
         ("primary-color", a), ("accent-color", a), ("rgb-primary-color", rgb(a)), ("rgb-accent-color", rgb(a)),
-        ("# Page: scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient"
+        ("# Every page (dashboards, Settings, side panels): scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient"
          + ("" if animated else " — still, no animation"), None),
-        ("lovelace-background", background(v, animated)),
+        ("ha-panel-background", background(v, animated)),
+        ("# Dashboards: transparent, so the panel background shows (one painted layer, not two)", None),
+        ("lovelace-background", "transparent"),
         ("primary-background-color", v["page"][1]),
         ("secondary-background-color", v["tile"]),
         ("# Cards and dialogs", None),
@@ -416,7 +521,7 @@ def mode_block(mode: str, v: dict, animated: bool) -> list[str]:
         if value is None:
             out.append(f"      {key}")
         else:
-            out.append(f"      {key}: '{value}'")
+            out.append(f"      {key}: '{str(value).replace(chr(39), chr(39) * 2)}'")
     return out
 
 
