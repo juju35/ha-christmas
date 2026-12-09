@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1 - 2026-12-09
+
+### Fixes
+- Tiles (`secondary-background-color`) are opaque in Starry Night dark and Frosted Glass (light and dark), with the color they already had on a card: panels that lay tiles straight on the page no longer let the scenery (Santa, the tree, the moon) run under their text. Cards look the same.
+- The build check fails if a tile color is translucent.
+
 ## 2.0.0 - 2026-12-09
 
 ### Breaking changes

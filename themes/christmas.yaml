@@ -89,7 +89,7 @@ Christmas Starry Night:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#15214a'
-      secondary-background-color: 'rgba(255, 255, 255, 0.06)'
+      secondary-background-color: '#242d4e'
       # Cards and dialogs
       card-background-color: 'rgba(18, 26, 54, 0.96)'
       ha-card-background: 'rgba(22, 32, 66, 0.9)'
@@ -239,7 +239,7 @@ Christmas Starry Night Lite:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#15214a'
-      secondary-background-color: 'rgba(255, 255, 255, 0.06)'
+      secondary-background-color: '#242d4e'
       # Cards and dialogs
       card-background-color: 'rgba(18, 26, 54, 0.96)'
       ha-card-background: 'rgba(22, 32, 66, 0.9)'
@@ -614,7 +614,7 @@ Christmas Frosted Glass:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#cfd9ea'
-      secondary-background-color: 'rgba(238, 243, 250, 0.92)'
+      secondary-background-color: '#eef3fa'
       # Cards and dialogs
       card-background-color: 'rgba(246, 248, 252, 0.94)'
       ha-card-background: 'rgba(255, 255, 255, 0.74)'
@@ -687,7 +687,7 @@ Christmas Frosted Glass:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#212b46'
-      secondary-background-color: 'rgba(255, 255, 255, 0.08)'
+      secondary-background-color: '#353e58'
       # Cards and dialogs
       card-background-color: 'rgba(28, 36, 58, 0.95)'
       ha-card-background: 'rgba(36, 46, 74, 0.88)'
@@ -766,7 +766,7 @@ Christmas Frosted Glass Lite:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#cfd9ea'
-      secondary-background-color: 'rgba(238, 243, 250, 0.92)'
+      secondary-background-color: '#eef3fa'
       # Cards and dialogs
       card-background-color: 'rgba(246, 248, 252, 0.94)'
       ha-card-background: 'rgba(255, 255, 255, 0.74)'
@@ -839,7 +839,7 @@ Christmas Frosted Glass Lite:
       # Dashboards: transparent, so the panel background shows (one painted layer, not two)
       lovelace-background: 'transparent'
       primary-background-color: '#212b46'
-      secondary-background-color: 'rgba(255, 255, 255, 0.08)'
+      secondary-background-color: '#353e58'
       # Cards and dialogs
       card-background-color: 'rgba(28, 36, 58, 0.95)'
       ha-card-background: 'rgba(36, 46, 74, 0.88)'

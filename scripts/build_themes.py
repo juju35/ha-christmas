@@ -70,7 +70,7 @@ THEMES = {
         "dark": {
             "page": ["#0a1230", "#15214a", "#1d2b5c"],
             "card": "rgba(22, 32, 66, 0.9)", "card_border": "rgba(255, 255, 255, 0.10)",
-            "tile": "rgba(255, 255, 255, 0.06)", "dialog": "rgba(18, 26, 54, 0.96)",
+            "tile": "#242d4e", "dialog": "rgba(18, 26, 54, 0.96)",
             "text": "#eef2ff", "secondary": "#b6c0dc",
             "shadow": "0 8px 24px rgba(0, 0, 0, 0.35)", "blur": "blur(10px)",
             "sky": {"stars": True, "moon": "#fdf3c6", "moon_opacity": 1, "snow": "#ffffff",
@@ -118,7 +118,7 @@ THEMES = {
         "light": {
             "page": ["#e6ecf6", "#cfd9ea", "#bccae2"],
             "card": "rgba(255, 255, 255, 0.74)", "card_border": "rgba(255, 255, 255, 0.70)",
-            "tile": "rgba(238, 243, 250, 0.92)", "dialog": "rgba(246, 248, 252, 0.94)",
+            "tile": "#eef3fa", "dialog": "rgba(246, 248, 252, 0.94)",
             "text": "#16203a", "secondary": "#465370",
             "shadow": "0 8px 28px rgba(40, 60, 110, 0.16)", "blur": "blur(20px) saturate(160%)",
             "sky": {"stars": False, "moon": "#ffffff", "moon_opacity": 0.55, "snow": "#ffffff",
@@ -133,7 +133,7 @@ THEMES = {
         "dark": {
             "page": ["#161d30", "#212b46", "#2a3556"],
             "card": "rgba(36, 46, 74, 0.88)", "card_border": "rgba(255, 255, 255, 0.14)",
-            "tile": "rgba(255, 255, 255, 0.08)", "dialog": "rgba(28, 36, 58, 0.95)",
+            "tile": "#353e58", "dialog": "rgba(28, 36, 58, 0.95)",
             "text": "#eef2fb", "secondary": "#c2cbe0",
             "shadow": "0 8px 30px rgba(0, 0, 0, 0.45)", "blur": "blur(20px) saturate(160%)",
             "sky": {"stars": True, "moon": "#e8eefc", "moon_opacity": 0.45, "snow": "#ffffff",
@@ -447,7 +447,8 @@ def _ratio(a: list[float], b: list[float]) -> float:
 
 
 def scenery_errors() -> list[str]:
-    """Cards are translucent on some themes: every status color and the secondary text must stay
+    """Tiles (secondary-background-color) must be opaque: panels lay them straight on the page, over the
+    scenery. Cards are translucent on some themes: every status color and the secondary text must stay
     readable (4.5:1 as text, 3:1 as an icon on its 20 % pastille) on the card and its inner tile
     when the card sits over the large shapes of the scenery — snowy ground, moon, glass tree —
     and not only over the gradient that the Validate workflow checks."""
@@ -462,6 +463,9 @@ def scenery_errors() -> list[str]:
                 backs["moon"] = _over(_parse(v["sky"]["moon"])[:3] + [v["sky"]["moon_opacity"]], page)
             backs["tree"] = _over(_parse(v["tree"]["needles"])[:3] + [v["tree"].get("needles_opacity", 1)], page)
             card, tile = _parse(v["card"]), _parse(v["tile"])
+            if tile[3] != 1:
+                # Panels lay tiles straight on the page: a translucent tile lets the scenery run under its text.
+                errors.append(f"{name} {mode}: tile {v['tile']} must be an opaque #rrggbb color")
             colors = dict(STATUS[mode], secondary=v["secondary"], text=v["text"], accent=ACCENT[mode])
             for where, back in backs.items():
                 c = _over(card, back)
