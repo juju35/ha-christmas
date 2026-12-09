@@ -1,0 +1,134 @@
+# ha-christmas
+
+<!-- ha-marketplace:exclude-start -->
+[![Marketplace](https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Marketplace validation](https://github.com/juju35/ha-christmas/actions/workflows/hacs.yml/badge.svg)](https://github.com/juju35/ha-christmas/actions/workflows/hacs.yml)
+[![Validate](https://github.com/juju35/ha-christmas/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-christmas/actions/workflows/validate.yml)
+[![Release](https://img.shields.io/github/v/release/juju35/ha-christmas)](https://github.com/juju35/ha-christmas/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-christmas/blob/main/LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
+<!-- ha-marketplace:exclude-end -->
+
+<p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/images/icon.svg" alt="Christmas" width="120"></p>
+
+Animated **Christmas themes** for Home Assistant, in **light and dark**: Santa's sleigh crosses the sky behind your dashboard, a decorated tree twinkles with baubles, garlands and lights, and snow falls on snowy hills. Three looks — **Starry Night**, **Chalet** and **Frosted Glass** — all designed to match the ha-* cards and their status palette.
+
+[![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-christmas&category=theme)
+
+### Christmas Starry Night
+
+A night-blue sky with stars and a full moon (a snowy dawn in light mode), a green tree with colored lights.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/starry-night-light.png" alt="Christmas Starry Night light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/starry-night-dark.png" alt="Christmas Starry Night dark" width="400"> |
+
+### Christmas Chalet
+
+Warm cream (light) or wood brown (dark), a snow-capped tree with presents, a chalet and a fence strung with lights.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/chalet-light.png" alt="Christmas Chalet light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/chalet-dark.png" alt="Christmas Chalet dark" width="400"> |
+
+### Christmas Frosted Glass
+
+Frosted-glass cards over a wintry gradient, a white glass tree with blue and red lights, Santa in silhouette.
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/frosted-glass-light.png" alt="Christmas Frosted Glass light" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/screenshots/frosted-glass-dark.png" alt="Christmas Frosted Glass dark" width="400"> |
+
+## Features
+
+- **Animated scenery** behind the dashboard: Santa's sleigh crossing the sky every 30 seconds, a decorated tree with twinkling lights, falling snow and snowy hills.
+- **Three themes, light and dark** in each (`modes:`): Christmas Starry Night, Christmas Chalet, Christmas Frosted Glass.
+- **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
+- **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes (they follow the light / dark mode as usual).
+- **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles:
+
+  | Meaning | Color |
+  |---|---|
+  | OK, presence | green |
+  | Active, heat | amber |
+  | Open, flow | blue |
+  | Cold | cyan |
+  | Media | purple |
+  | Alert | red |
+  | Idle | gray |
+
+- **Christmas red accent** on toggles, selected items and buttons.
+
+## Prerequisites
+
+Home Assistant 2024.1 or later. The frosted-glass cards use the CSS `backdrop-filter`; where a browser does not support it, they fall back to a solid translucent color and stay readable.
+
+<!-- ha-marketplace:exclude-start -->
+## Installation
+
+### Via the Marketplace (recommended)
+
+Click the button below to add the repository directly:
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-christmas&category=theme)
+
+Then click **Download**, and restart Home Assistant.
+
+Or manually:
+
+1. Open **Settings → Marketplace → Add from link** (top right; this needs a GitHub account connected)
+2. Add `https://github.com/juju35/ha-christmas` — Type: **Theme**
+3. Open **Christmas** and click **Download**
+4. Restart Home Assistant
+
+The Marketplace copies the themes to `/config/themes/`.
+
+### Manual
+
+1. Copy `themes/christmas.yaml` into your `config/themes/` folder.
+2. Make sure `configuration.yaml` loads the themes folder:
+   ```yaml
+   frontend:
+     themes: !include_dir_merge_named themes
+   ```
+3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Usage
+
+1. Open your **Profile** (bottom left).
+2. Under **Theme**, choose **Christmas Starry Night**, **Christmas Chalet** or **Christmas Frosted Glass**.
+3. The **Auto** / **Light** / **Dark** switch next to it selects the mode; **Auto** follows your system.
+
+To use it only during the holidays, switch the theme with an automation:
+
+```yaml
+automation:
+  - alias: Christmas theme
+    triggers:
+      - trigger: time
+        at: "00:00:00"
+    actions:
+      - action: frontend.set_theme
+        data:
+          name: >-
+            {% set d = now().strftime('%m-%d') %}
+            {{ 'Christmas Chalet' if d >= '12-01' or d <= '01-06' else 'default' }}
+```
+
+The choice can also be set on a dashboard view with `theme:`.
+
+## How it works
+
+The theme ships a single file, `themes/christmas.yaml`, defining three themes with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
+
+- `lovelace-background`: four background layers — the tree, the snowy ground, the sky (stars, moon, falling snow and Santa's sleigh) and a gradient. The first three are SVG images embedded as data URIs and animated with SMIL, which browsers run inside background images;
+- surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the frosted-glass cards;
+- shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
+- the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.
+
+`themes/christmas.yaml` is generated by `scripts/build_themes.py`, which holds the palettes and draws the scenery.
+
+## License
+
+[MIT](LICENSE)
