@@ -1,8 +1,13 @@
 # Changelog
 
-## 1.1.0 - 2026-12-09
+## 2.0.0 - 2026-12-09
+
+### Breaking changes
+- Requires Home Assistant **2026.12** or later: the scenery is now set as `ha-panel-background`, the background Home Assistant paints behind every page since that release.
 
 ### Features
+- The scenery shows on **every page**: dashboards, Settings, side panels and add-on pages, not only dashboards. Headers and the side panel are unchanged.
+- The scenery stays fixed behind the page on iPhone and iPad too.
 - Prettier Santa: the reindeer now lead the sleigh, gallop when animated (Rudolph's red nose glows), and pull an ornate sleigh with a gift sack and a sparkle trail; Santa has a proper hat, beard, belt and mittens on the reins.
 - Prettier trees: four soft tiers with scalloped branches and shading, tinsel garlands with glowing bulbs, shiny baubles, a glowing star, a wooden tub (presents on the Chalet), snow resting on the branches of the Chalet tree.
 - Lite themes: Santa now waits in the free sky above the tree instead of behind the cards.

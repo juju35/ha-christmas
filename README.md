@@ -11,7 +11,7 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/images/icon.svg" alt="Christmas" width="120"></p>
 
-Animated **Christmas themes** for Home Assistant, in **light and dark**: Santa's sleigh crosses the sky behind your dashboard, a decorated tree twinkles with baubles, garlands and lights, and snow falls on snowy hills. Three looks — **Starry Night**, **Chalet** and **Frosted Glass** — all designed to match the ha-* cards and their status palette.
+Animated **Christmas themes** for Home Assistant, in **light and dark**: Santa's sleigh crosses the sky behind every page — dashboards, Settings and side panels — a decorated tree twinkles with baubles, garlands and lights, and snow falls on snowy hills. Three looks — **Starry Night**, **Chalet** and **Frosted Glass** — all designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-christmas&category=theme)
 
@@ -41,7 +41,7 @@ Frosted-glass cards over a wintry gradient, a white glass tree with blue and red
 
 ## Features
 
-- **Animated scenery** behind the dashboard: Santa's sleigh crossing the sky every 30 seconds, a decorated tree with twinkling lights, falling snow and snowy hills.
+- **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages: Santa's sleigh crossing the sky every 30 seconds, a decorated tree with twinkling lights, falling snow and snowy hills.
 - **Three themes, light and dark** in each (`modes:`): Christmas Starry Night, Christmas Chalet, Christmas Frosted Glass.
 - **Lite versions** — `Christmas Starry Night Lite`, `Christmas Chalet Lite`, `Christmas Frosted Glass Lite`: the same scenery, still (Santa caught in mid-flight, no twinkling, no falling snow). Pick them on wall panels, old tablets or any device where the animation costs too much.
 - **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
@@ -62,9 +62,7 @@ Frosted-glass cards over a wintry gradient, a white glass tree with blue and red
 
 ## Prerequisites
 
-Home Assistant 2024.1 or later. The frosted-glass cards use the CSS `backdrop-filter`; where a browser does not support it, they fall back to a solid translucent color and stay readable.
-
-On iPhone and iPad (Safari and the companion app), the scenery does not stay fixed behind the dashboard: it is laid out on the first screen and scrolls away with the page.
+Home Assistant **2026.12** or later (the scenery uses the page background Home Assistant paints behind every panel since that release). The frosted-glass cards use the CSS `backdrop-filter`; where a browser does not support it, they fall back to a solid translucent color and stay readable.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -127,7 +125,7 @@ automation:
 
 The theme ships a single file, `themes/christmas.yaml`, defining three themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
-- `lovelace-background`: four background layers — the tree, the snowy ground, the sky (stars, moon, falling snow and Santa's sleigh) and a gradient. The first three are SVG images embedded as data URIs, animated with SMIL (which browsers run inside background images) except in the Lite versions;
+- `ha-panel-background`: the background Home Assistant paints behind every page, as four layers — the tree, the snowy ground, the sky (stars, moon, falling snow and Santa's sleigh) and a gradient. The first three are SVG images embedded as data URIs, animated with SMIL (which browsers run inside background images) except in the Lite versions. `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the frosted-glass cards;
 - shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
 - the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.

@@ -2,7 +2,8 @@
 """Build themes/christmas.yaml from the palettes and drawings below.
 
 The animated scenery (Santa's sleigh, the decorated tree with its twinkling lights, falling snow,
-snowy ground) is drawn here as SVG and embedded in `lovelace-background` as data URIs, so the theme
+snowy ground) is drawn here as SVG and embedded in `ha-panel-background` as data URIs — the
+background Home Assistant (2026.12+) paints behind every page: dashboards, Settings, side panels — so the theme
 stays a single YAML file that the Marketplace installs without any `/local/` asset. The animations
 use SMIL, which browsers run inside SVG background images.
 
@@ -405,10 +406,9 @@ def rgb(color: str) -> str:
 def background(v: dict, animated: bool = True) -> str:
     """Four layers: tree, snowy ground, sky, gradient.
 
-    Sizes and positions are in viewport units, measured from the top: where `fixed` is honoured
-    the scenery stays put behind the dashboard; where it is not (Safari on iPhone / iPad, so the
-    companion app) the layers are still laid out on the first screen and scroll with the page,
-    instead of being stretched over the whole dashboard height.
+    Home Assistant paints `ha-panel-background` on a fixed layer the size of the window, so sizes
+    and positions are in viewport units, measured from the top; the scenery stays put behind every
+    page, Safari on iPhone / iPad included.
     """
     page = v["page"]
     tree = "min(46vh, 440px)"
@@ -482,9 +482,11 @@ def mode_block(mode: str, v: dict, animated: bool) -> list[str]:
     rows = [
         ("# Accent: Christmas red", None),
         ("primary-color", a), ("accent-color", a), ("rgb-primary-color", rgb(a)), ("rgb-accent-color", rgb(a)),
-        ("# Page: scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient"
+        ("# Every page (dashboards, Settings, side panels): scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient"
          + ("" if animated else " — still, no animation"), None),
-        ("lovelace-background", background(v, animated)),
+        ("ha-panel-background", background(v, animated)),
+        ("# Dashboards: transparent, so the panel background shows (one painted layer, not two)", None),
+        ("lovelace-background", "transparent"),
         ("primary-background-color", v["page"][1]),
         ("secondary-background-color", v["tile"]),
         ("# Cards and dialogs", None),
