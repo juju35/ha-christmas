@@ -45,7 +45,7 @@ jobs:
       - name: Install tools
         run: pip install pyyaml yamllint
 
-      - name: Generated theme is up to date
+      - name: Generated theme is up to date and readable over the scenery
         run: python scripts/build_themes.py --check
 
       - name: Lint themes

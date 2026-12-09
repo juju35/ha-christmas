@@ -9,7 +9,7 @@ repos:
   - repo: local
     hooks:
       - id: build-themes
-        name: themes/christmas.yaml generated from scripts/build_themes.py
+        name: themes/christmas.yaml up to date and readable over the scenery
         entry: python scripts/build_themes.py --check
         language: python
         pass_filenames: false

@@ -39,7 +39,7 @@ STATUS = {
 SEMANTIC = {"success": "green", "warning": "amber", "error": "red", "info": "blue"}
 
 # Christmas red accent, readable as text on the cards (>= 4.5:1).
-ACCENT = {"light": "#c8102e", "dark": "#ff8597"}
+ACCENT = {"light": "#c8102e", "dark": "#ffa0ad"}
 
 # The app header and the side panel stay as in ha-neutral: the theme does not restyle headers
 # (ha-dashboard-header banners keep their own look).
@@ -68,7 +68,7 @@ THEMES = {
         },
         "dark": {
             "page": ["#0a1230", "#15214a", "#1d2b5c"],
-            "card": "rgba(22, 32, 66, 0.86)", "card_border": "rgba(255, 255, 255, 0.10)",
+            "card": "rgba(22, 32, 66, 0.9)", "card_border": "rgba(255, 255, 255, 0.10)",
             "tile": "rgba(255, 255, 255, 0.06)", "dialog": "rgba(18, 26, 54, 0.96)",
             "text": "#eef2ff", "secondary": "#b6c0dc",
             "shadow": "0 8px 24px rgba(0, 0, 0, 0.35)", "blur": "blur(10px)",
@@ -131,18 +131,18 @@ THEMES = {
         },
         "dark": {
             "page": ["#161d30", "#212b46", "#2a3556"],
-            "card": "rgba(42, 52, 80, 0.72)", "card_border": "rgba(255, 255, 255, 0.14)",
+            "card": "rgba(36, 46, 74, 0.88)", "card_border": "rgba(255, 255, 255, 0.14)",
             "tile": "rgba(255, 255, 255, 0.08)", "dialog": "rgba(28, 36, 58, 0.95)",
             "text": "#eef2fb", "secondary": "#c2cbe0",
             "shadow": "0 8px 30px rgba(0, 0, 0, 0.45)", "blur": "blur(20px) saturate(160%)",
-            "sky": {"stars": True, "moon": "#e8eefc", "moon_opacity": 0.8, "snow": "#ffffff",
-                    "snow_opacity": 0.5, "sleigh": "#0d1324"},
+            "sky": {"stars": True, "moon": "#e8eefc", "moon_opacity": 0.45, "snow": "#ffffff",
+                    "snow_opacity": 0.5, "sleigh": "#4a5678"},
             "tree": {"needles": "#ffffff", "needles_opacity": 0.35, "shade": None,
                      "outline": "#dfe6f5", "trunk": "#7c8aa8", "garland": "#8e9cc0",
                      "lights": ["#5aa9ff", "#ffffff", "#ff5a6e"],
                      "balls": ["#d7263d", "#c9d3ea"], "star": "#ffffff", "snow": False,
                      "gifts": False},
-            "ground": {"back": "#5f6c8c", "front": "#8d9abb", "fence": False},
+            "ground": {"back": "#465270", "front": "#5c6a8e", "fence": False},
         },
     },
 }
@@ -151,7 +151,9 @@ THEMES = {
 # ---------------------------------------------------------------------------------------------
 # Drawings
 # ---------------------------------------------------------------------------------------------
-def twinkle(delay: float, dur: float = 1.6) -> str:
+def twinkle(delay: float, dur: float = 1.6, animated: bool = True) -> str:
+    if not animated:
+        return ""
     return (f'<animate attributeName="opacity" values="1;0.2;1" dur="{dur}s" '
             f'begin="{delay}s" repeatCount="indefinite"/>')
 
@@ -187,7 +189,7 @@ def sleigh(mode: str) -> str:
     )
 
 
-def sky_svg(s: dict) -> str:
+def sky_svg(s: dict, animated: bool = True) -> str:
     """Sky layer, 1600 x 900: stars, moon, falling snow and Santa's sleigh crossing it."""
     rnd = random.Random(25)
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice">']
@@ -197,7 +199,7 @@ def sky_svg(s: dict) -> str:
                 f'<circle cx="{rnd.randint(0, 1600)}" cy="{rnd.randint(0, 520)}" r="{rnd.choice((1, 1.4, 1.8))}"/>'
                 for _ in range(22)
             )
-            parts.append(f'<g fill="#ffffff" opacity="0.8">{dots}{twinkle(k * 0.9, 2.8)}</g>')
+            parts.append(f'<g fill="#ffffff" opacity="0.8">{dots}{twinkle(k * 0.9, 2.8, animated)}</g>')
     if s.get("moon"):
         parts.append(f'<circle cx="1280" cy="170" r="64" fill="{s["moon"]}" opacity="{s["moon_opacity"]}"/>')
         parts.append(f'<circle cx="1280" cy="170" r="96" fill="{s["moon"]}" opacity="{s["moon_opacity"] * 0.07:.2f}"/>')
@@ -207,22 +209,26 @@ def sky_svg(s: dict) -> str:
         for y in (rnd.randint(0, 900) for _ in range(70))
     )
     stroke = f' stroke="{s["snow_stroke"]}" stroke-width="0.8"' if s.get("snow_stroke") else ""
-    parts.append(
-        f'<g fill="{s["snow"]}" opacity="{s["snow_opacity"]}"{stroke}>'
-        '<animateTransform attributeName="transform" type="translate" values="0 -900;0 0" dur="40s" repeatCount="indefinite"/>'
-        f'<g>{field}</g><g transform="translate(0 900)">{field}</g></g>'
-    )
-    # Santa: crosses the sky every 30 s, gently rising and falling.
-    parts.append(
-        '<g><animateTransform attributeName="transform" type="translate" values="-420 300;1900 240" dur="30s" repeatCount="indefinite"/>'
-        '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/>'
-        f'<g transform="scale(1.6)">{sleigh(s["sleigh"])}</g></g></g>'
-    )
+    if animated:
+        parts.append(
+            f'<g fill="{s["snow"]}" opacity="{s["snow_opacity"]}"{stroke}>'
+            '<animateTransform attributeName="transform" type="translate" values="0 -900;0 0" dur="40s" repeatCount="indefinite"/>'
+            f'<g>{field}</g><g transform="translate(0 900)">{field}</g></g>'
+        )
+        # Santa: crosses the sky every 30 s, gently rising and falling.
+        parts.append(
+            '<g><animateTransform attributeName="transform" type="translate" values="-420 300;1900 240" dur="30s" repeatCount="indefinite"/>'
+            '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="3s" repeatCount="indefinite"/>'
+            f'<g transform="scale(1.6)">{sleigh(s["sleigh"])}</g></g></g>'
+        )
+    else:  # still scene: settled snow field, Santa caught in mid-flight
+        parts.append(f'<g fill="{s["snow"]}" opacity="{s["snow_opacity"]}"{stroke}>{field}</g>')
+        parts.append(f'<g transform="translate(500 270) scale(1.6)">{sleigh(s["sleigh"])}</g>')
     parts.append("</svg>")
     return "".join(parts)
 
 
-def tree_svg(t: dict) -> str:
+def tree_svg(t: dict, animated: bool = True) -> str:
     """Decorated Christmas tree, 120 x 170 units: baubles, garlands, twinkling lights, star."""
     op = t.get("needles_opacity", 1)
     outline = f' stroke="{t["outline"]}" stroke-width="1.2"' if t.get("outline") else ""
@@ -242,11 +248,11 @@ def tree_svg(t: dict) -> str:
     lights = t["lights"]
     for k, group in enumerate(spots):
         dots = "".join(f'<circle cx="{x}" cy="{y}" r="3" fill="{lights[(k + i) % len(lights)]}"/>' for i, (x, y) in enumerate(group))
-        p.append(f"<g>{dots}{twinkle(k * 0.5)}</g>")
+        p.append(f"<g>{dots}{twinkle(k * 0.5, animated=animated)}</g>")
     balls = t["balls"]
     for i, (x, y, r) in enumerate([(62, 96, 5), (38, 130, 5), (90, 128, 5), (60, 56, 4), (44, 92, 3.5), (78, 104, 3.5)]):
         p.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{balls[i % len(balls)]}"/>')
-    p.append(f'<path d="M60 3l3.5 7.5 8 .8-6 5.4 1.8 8-7.3-4.2-7.3 4.2 1.8-8-6-5.4 8-.8z" fill="{t["star"]}">{twinkle(0, 2.4)}</path>')
+    p.append(f'<path d="M60 3l3.5 7.5 8 .8-6 5.4 1.8 8-7.3-4.2-7.3 4.2 1.8-8-6-5.4 8-.8z" fill="{t["star"]}">{twinkle(0, 2.4, animated)}</path>')
     if t.get("gifts"):
         p.append('<rect x="8" y="150" width="20" height="16" rx="2" fill="#c8102e"/><rect x="17" y="150" width="3" height="16" fill="#e0a526"/>'
                  '<rect x="92" y="148" width="22" height="18" rx="2" fill="#2f8f5b"/><rect x="101" y="148" width="3" height="18" fill="#ffffff"/>')
@@ -254,7 +260,7 @@ def tree_svg(t: dict) -> str:
     return "".join(p)
 
 
-def ground_svg(g: dict) -> str:
+def ground_svg(g: dict, animated: bool = True) -> str:
     """Snowy hills, 1600 x 220 units; the Chalet adds a chalet and a fence strung with lights."""
     p = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 220">',
          f'<path d="M0 110Q260 40 560 96T1100 84T1600 72V220H0Z" fill="{g["back"]}"/>']
@@ -276,7 +282,7 @@ def ground_svg(g: dict) -> str:
         bulbs = [(x + 35, 116) for x in range(334, 734, 70)] + [(x + 18, 110) for x in range(334, 734, 70)] + [(x + 52, 110) for x in range(334, 734, 70)]
         for k in range(3):
             dots = "".join(f'<circle cx="{x}" cy="{y}" r="6" fill="{g["bulbs"][(k + i) % 3]}"/>' for i, (x, y) in enumerate(bulbs[k::3]))
-            p.append(f"<g>{dots}{twinkle(k * 0.45, 1.4)}</g>")
+            p.append(f"<g>{dots}{twinkle(k * 0.45, 1.4, animated)}</g>")
     p.append(f'<path d="M0 160Q380 110 820 150T1600 140V220H0Z" fill="{g["front"]}"/>')
     p.append("</svg>")
     return "".join(p)
@@ -293,25 +299,89 @@ def rgb(color: str) -> str:
     return ", ".join(str(int(color[i:i + 2], 16)) for i in (1, 3, 5))
 
 
-def background(v: dict) -> str:
+def background(v: dict, animated: bool = True) -> str:
+    """Four layers: tree, snowy ground, sky, gradient.
+
+    Sizes and positions are in viewport units, measured from the top: where `fixed` is honoured
+    the scenery stays put behind the dashboard; where it is not (Safari on iPhone / iPad, so the
+    companion app) the layers are still laid out on the first screen and scroll with the page,
+    instead of being stretched over the whole dashboard height.
+    """
     page = v["page"]
+    tree = "min(46vh, 440px)"
+    ground = "13.75vw"  # 100vw wide, 1600 x 220 drawing
     layers = [
-        f'right 4vw bottom 2vh / auto min(46vh, 440px) no-repeat fixed url("{data_uri(tree_svg(v["tree"]))}")',
-        f'center bottom / 100% auto no-repeat fixed url("{data_uri(ground_svg(v["ground"]))}")',
-        f'center top / cover no-repeat fixed url("{data_uri(sky_svg(v["sky"]))}")',
+        f'right 4vw top calc(98vh - {tree}) / auto {tree} no-repeat fixed url("{data_uri(tree_svg(v["tree"], animated))}")',
+        f'left top calc(100vh - {ground}) / 100vw auto no-repeat fixed url("{data_uri(ground_svg(v["ground"], animated))}")',
+        f'center top / max(100vw, 177.78vh) auto no-repeat fixed url("{data_uri(sky_svg(v["sky"], animated))}")',
         f"linear-gradient(180deg, {page[0]} 0%, {page[1]} 60%, {page[2]} 100%) fixed",
     ]
     return ", ".join(layers)
 
 
-def mode_block(name: str, mode: str, v: dict) -> list[str]:
+# ---------------------------------------------------------------------------------------------
+# Readability over the scenery
+# ---------------------------------------------------------------------------------------------
+def _parse(c: str) -> list[float]:
+    c = c.strip()
+    if c.startswith("#"):
+        return [int(c[i:i + 2], 16) for i in (1, 3, 5)] + [1.0]
+    p = [float(x) for x in c[c.index("(") + 1:c.index(")")].split(",")]
+    return p[:3] + [p[3] if len(p) > 3 else 1.0]
+
+
+def _over(fg: list[float], bg: list[float]) -> list[float]:
+    return [fg[i] * fg[3] + bg[i] * (1 - fg[3]) for i in range(3)] + [1.0]
+
+
+def _ratio(a: list[float], b: list[float]) -> float:
+    def lum(c: list[float]) -> float:
+        ch = [x / 255 for x in c[:3]]
+        ch = [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in ch]
+        return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def scenery_errors() -> list[str]:
+    """Cards are translucent on some themes: every status color and the secondary text must stay
+    readable (4.5:1 as text, 3:1 as an icon on its 20 % pastille) on the card and its inner tile
+    when the card sits over the large shapes of the scenery — snowy ground, moon, glass tree —
+    and not only over the gradient that the Validate workflow checks."""
+    errors = []
+    for name, modes in THEMES.items():
+        for mode, v in modes.items():
+            page = _parse(v["page"][1])
+            backs = {f"page {c}": _parse(c) for c in v["page"]}
+            backs["ground"] = _parse(v["ground"]["front"])
+            backs["far ground"] = _parse(v["ground"]["back"])
+            if v["sky"].get("moon"):
+                backs["moon"] = _over(_parse(v["sky"]["moon"])[:3] + [v["sky"]["moon_opacity"]], page)
+            backs["tree"] = _over(_parse(v["tree"]["needles"])[:3] + [v["tree"].get("needles_opacity", 1)], page)
+            card, tile = _parse(v["card"]), _parse(v["tile"])
+            colors = dict(STATUS[mode], secondary=v["secondary"], text=v["text"], accent=ACCENT[mode])
+            for where, back in backs.items():
+                c = _over(card, back)
+                for surface, bg in (("card", c), ("tile", _over(tile, c))):
+                    for key, col in colors.items():
+                        fg = _parse(col)
+                        text = _ratio(fg, bg)
+                        if text < 4.5:
+                            errors.append(f"{name} {mode}: {key} {col} is {text:.2f}:1 on the {surface} over the {where} (< 4.5:1)")
+                        if key in STATUS[mode] and _ratio(fg, _over(fg[:3] + [0.2], bg)) < 3:
+                            errors.append(f"{name} {mode}: {key} {col} icon below 3:1 on its pastille, {surface} over the {where}")
+    return errors
+
+
+def mode_block(mode: str, v: dict, animated: bool) -> list[str]:
     s, h, a = STATUS[mode], HEADER[mode], ACCENT[mode]
     on_accent = "#ffffff" if mode == "light" else "#2a0b11"
     rows = [
         ("# Accent: Christmas red", None),
         ("primary-color", a), ("accent-color", a), ("rgb-primary-color", rgb(a)), ("rgb-accent-color", rgb(a)),
-        ("# Page: animated scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient", None),
-        ("lovelace-background", background(v)),
+        ("# Page: scenery (tree, snowy ground, sky with snow and Santa's sleigh) over a gradient"
+         + ("" if animated else " — still, no animation"), None),
+        ("lovelace-background", background(v, animated)),
         ("primary-background-color", v["page"][1]),
         ("secondary-background-color", v["tile"]),
         ("# Cards and dialogs", None),
@@ -353,29 +423,36 @@ def mode_block(name: str, mode: str, v: dict) -> list[str]:
 def build() -> str:
     lines = [
         "# Generated by scripts/build_themes.py — edit the script, not this file.",
-        "# Christmas themes for Home Assistant: Starry Night, Chalet and Frosted Glass, light and dark.",
+        "# Christmas themes for Home Assistant: Starry Night, Chalet and Frosted Glass, light and dark,",
+        "# each animated and as a still « Lite » version for wall panels and low-power devices.",
     ]
     for name, modes in THEMES.items():
-        lines += [
-            f"{name}:",
-            "  ha-card-border-radius: '14px'",
-            "  ha-card-border-width: '1px'",
-            "  mdc-shape-medium: '14px'",
-            "  ha-dialog-border-radius: '16px'",
-            "  modes:",
-        ]
-        for mode in ("light", "dark"):
-            lines += mode_block(name, mode, modes[mode])
+        for animated in (True, False):
+            lines += [
+                f"{name}{'' if animated else ' Lite'}:",
+                "  ha-card-border-radius: '14px'",
+                "  ha-card-border-width: '1px'",
+                "  mdc-shape-medium: '14px'",
+                "  ha-dialog-border-radius: '16px'",
+                "  modes:",
+            ]
+            for mode in ("light", "dark"):
+                lines += mode_block(mode, modes[mode], animated)
     return "\n".join(lines) + "\n"
 
 
 def main() -> int:
+    errors = scenery_errors()
+    for error in errors:
+        print(f"::error::{error}", file=sys.stderr)
     text = build()
     if "--check" in sys.argv:
         if not OUT.is_file() or OUT.read_text() != text:
             print(f"{OUT.relative_to(ROOT)} is not up to date: run python scripts/build_themes.py", file=sys.stderr)
             return 1
-        return 0
+        return 1 if errors else 0
+    if errors:
+        return 1
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(text)
     print(f"wrote {OUT.relative_to(ROOT)} ({len(text) // 1024} KiB)")

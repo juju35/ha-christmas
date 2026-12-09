@@ -5,7 +5,8 @@
     python scripts/screenshots.py
 
 Captures: starry-night-light/dark, chalet-light/dark, frosted-glass-light/dark (screenshots/*.png).
-Santa's sleigh is caught 12 s into its flight, so it shows on every capture.
+They render the still « Lite » version of each theme (same scenery, Santa caught in mid-flight, no
+animation), so a capture only changes when the theme does.
 """
 
 from __future__ import annotations
@@ -42,13 +43,9 @@ SCENES = ["Christmas Eve", "Morning", "Lights only", "All off"]
 
 
 def variables(name: str, mode: str) -> dict:
-    data = yaml.safe_load((ROOT / "themes" / "christmas.yaml").read_text())[name]
+    data = yaml.safe_load((ROOT / "themes" / "christmas.yaml").read_text())[f"{name} Lite"]
     merged = {k: v for k, v in data.items() if k != "modes"}
     merged.update(data["modes"][mode])
-    bg = merged["lovelace-background"]
-    merged["lovelace-background"] = bg.replace(
-        "dur=%2230s%22", "dur=%2230s%22 begin=%22-12s%22"
-    )
     return merged
 
 
@@ -108,7 +105,7 @@ def main() -> None:
         for slug, name in THEMES.items():
             for mode in ("light", "dark"):
                 tab.set_content(page(variables(name, mode)))
-                tab.wait_for_timeout(600)
+                tab.wait_for_timeout(300)
                 tab.screenshot(path=str(out / f"{slug}-{mode}.png"))
                 print(f"screenshots/{slug}-{mode}.png")
         browser.close()

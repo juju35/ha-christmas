@@ -27,7 +27,10 @@ npx --yes jscpd@5.4.2 .
 `themes/christmas.yaml` is **generated** by `scripts/build_themes.py` (palettes, SVG scenery
 embedded as data URIs): never edit the YAML by hand. Change the script, run
 `python scripts/build_themes.py`, and commit both. The `build-themes` pre-commit hook and the
-Validate workflow (`--check`) fail if the YAML is not up to date.
+Validate workflow (`--check`) fail if the YAML is not up to date, or if a status color, the
+secondary text or the accent falls below 4.5:1 on a translucent card or tile over the large shapes
+of the scenery (snowy ground, moon, glass tree). Every theme also ships a still `… Lite` version
+(no animation) for wall panels and low-power devices: keep both in sync through the script.
 
 The theme must not restyle headers: `app-header-*` and `sidebar-*` stay as in ha-neutral, and
 ha-dashboard-header banners keep their own look.
@@ -72,10 +75,11 @@ Not applicable — this is a theme repository, it has no `## Supported integrati
 - Languages to keep in sync: en, fr, de, es, it, nl, pt, pl, sr, sr-Latn, ro, da, sv, bg, ru, uk, hu, sk, cs, sl, lv, el (no Irish or Maltese).
 
 ## Screenshots
-Rendered by `scripts/screenshots.py` (Playwright, mock dashboard on each theme and mode; Santa is
-caught 12 s into his flight). Re-run it after any visual change and commit the PNGs.
+Rendered by `scripts/screenshots.py` (Playwright, mock dashboard on the still `Lite` version of each
+theme and mode, so captures are reproducible). Re-run it after any visual change and commit the PNGs;
+there is no Screenshots workflow in this repo.
 
-No capture that serves no purpose: every file in `screenshots/` is shown in the README, and the README shows only captures the scripts render — `scripts/check_screenshots.py` (pre-commit hook `screenshots-used`, run in CI) fails otherwise. A capture no longer shown is removed from the screenshot list and deleted; a new one is added to the README with its twin. Tests on `screenshots/` flag only orphan files, never a capture just listed and not rendered yet (the workflow commits it after the first push).
+No capture that serves no purpose: every file in `screenshots/` is shown in the README, and the README shows only captures the scripts render — `scripts/check_screenshots.py` (pre-commit hook `screenshots-used`, run in CI) fails otherwise. A capture no longer shown is removed from the screenshot list and deleted; a new one is added to the README with its twin. Tests on `screenshots/` flag only orphan files, never a capture just listed and not rendered yet.
 
 ## Conventions
 - Prefer YAML over UI configuration; keep configurations minimal; test iteratively.
