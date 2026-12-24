@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.0 - 2026-12-24
+
+### Features
+- The scenery is redrawn in fine detail: Santa, his sack of toys and his lacquered sleigh, reindeer with real gaits, a fir drawn bough by bough with tinsel, fairy lights, glass baubles, candy canes, a faceted star and wrapped presents, snowy hills with a distant wood, firs under their snow and footprints.
+- The moon has its seas and craters, in a halo that fades out.
+- Chalet: a log chalet with its stone base, carved balcony, heart shutters, firewood and skis, a split-log fence with a garland of bulbs, a tree heavy with snow.
+- Frosted Glass: the same sleigh engraved in tints of glass (Rudolph's nose stays red) and an ice-blue fir.
+
+### Performance
+- The scenery images are no longer embedded in the theme file, which goes from 327 to 43 KiB: Home Assistant sends every theme to every browser each time it opens. They are downloaded from the jsDelivr CDN, only for the theme in use, and kept in the browser's cache for up to a year: a device needs internet access the first time it shows a scene, and shows the theme's gradient until then.
+- The twinkling lights are layers of their own: the browser redraws only them, not the tree.
+
 ## 2.0.1 - 2026-12-09
 
 ### Fixes

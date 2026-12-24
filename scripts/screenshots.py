@@ -11,6 +11,8 @@ animation), so a capture only changes when the theme does.
 
 from __future__ import annotations
 
+import base64
+import re
 from pathlib import Path
 
 import yaml
@@ -49,7 +51,15 @@ def variables(name: str, mode: str) -> dict:
     return merged
 
 
+def local(background: str) -> str:
+    """The images come from scenery/, not from the CDN: a new drawing is only there once released."""
+    def uri(m: re.Match) -> str:
+        return "data:image/svg+xml;base64," + base64.b64encode((ROOT / "scenery" / m[1]).read_bytes()).decode()
+    return re.sub(r"https://[^\"]*/scenery/([\w-]+\.svg)", uri, background)
+
+
 def page(v: dict) -> str:
+    v = {**v, "ha-panel-background": local(v["ha-panel-background"])}
     css = ";".join(f"--{k}:{val}" for k, val in v.items())
     tiles = "".join(
         f'<div class="card tile"><span class="pastille" style="background:rgba(var(--rgb-{c}-color),.2);color:var(--{c}-color)">'

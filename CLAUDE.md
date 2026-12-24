@@ -24,13 +24,27 @@ npx --yes jscpd@5.4.2 .
 ```
 
 ## Generated theme
-`themes/christmas.yaml` is **generated** by `scripts/build_themes.py` (palettes, SVG scenery
-embedded as data URIs): never edit the YAML by hand. Change the script, run
-`python scripts/build_themes.py`, and commit both. The `build-themes` pre-commit hook and the
-Validate workflow (`--check`) fail if the YAML is not up to date, or if a status color, the
-secondary text or the accent falls below 4.5:1 on a translucent card or tile over the large shapes
-of the scenery (snowy ground, moon, glass tree). Every theme also ships a still `… Lite` version
-(no animation) for wall panels and low-power devices: keep both in sync through the script.
+`themes/christmas.yaml` and `scenery/*.svg` are **generated** by `scripts/build_themes.py` (palettes, YAML), with the
+drawings of `scripts/scenery.py` (sleigh, moon, tree, snowy country, fence) and `scripts/chalet.py`: never edit them by
+hand. Change the scripts, run `python scripts/build_themes.py`, and commit everything. The `build-themes` pre-commit hook
+and the Validate workflow (`--check`) fail if a file is not up to date, or if a status color, the secondary text or the
+accent falls below 4.5:1 on a translucent card or tile over the large shapes of the scenery (snowy ground, moon, tree).
+Every theme also ships a still `… Lite` version (no animation) for wall panels and low-power devices: keep both in sync
+through the script. What twinkles is a layer of its own (`tree-motion`, `lights`) over the still drawing.
+
+ha-seasons holds a **copy** of the Starry Night drawings (its `scripts/christmas.py`), on purpose: repos stay
+independent. Keep the two in step by hand.
+
+**Never embed an image in the YAML**: Home Assistant sends every theme to every browser each time it opens, so the build
+fails above 256 KiB. The theme loads the scenery from jsDelivr,
+`…/gh/juju35/ha-christmas@vX.Y.Z/scenery/<theme>-<mode>-<part>.svg`, where X.Y.Z is the release in which that file last
+changed (cached for a year by browsers; an unchanged drawing keeps its address). So:
+- a change to the scenery always needs a **version bump**: set the version in `CHANGELOG.md` first, then build;
+- have the release tags at hand (`git fetch --tags`) when building: the build compares each file with the release its
+  address names, and fails if they differ (so does CI);
+- **any** bump made while the previous version is still unreleased needs a rebuild too: a skipped version never gets a tag;
+- the scenery of a version is only online once that version is **released**: until then `main` shows the gradient for what
+  it changed. Do not open those addresses before the release, the CDN could remember the miss.
 
 The theme must not restyle headers: `app-header-*` and `sidebar-*` stay as in ha-neutral, and
 ha-dashboard-header banners keep their own look.
