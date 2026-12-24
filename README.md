@@ -25,7 +25,7 @@ A night-blue sky with stars and a full moon (a snowy dawn in light mode), a gree
 
 ### Christmas Chalet
 
-Warm cream (light) or wood brown (dark), a snow-capped tree with presents, a chalet and a fence strung with lights.
+Warm cream (light) or wood brown (dark), a tree heavy with snow over its presents, a log chalet and a fence strung with lights.
 
 | Light | Dark |
 |---|---|
@@ -33,7 +33,7 @@ Warm cream (light) or wood brown (dark), a snow-capped tree with presents, a cha
 
 ### Christmas Frosted Glass
 
-Frosted-glass cards over a wintry gradient, a white glass tree with blue and red lights, Santa in silhouette.
+Frosted-glass cards over a wintry gradient, an ice-blue fir with blue and red lights, Santa and his sleigh engraved in tints of glass.
 
 | Light | Dark |
 |---|---|
@@ -44,7 +44,8 @@ Frosted-glass cards over a wintry gradient, a white glass tree with blue and red
 - **Animated scenery** behind every page — dashboards, Settings, side panels and add-on pages: Santa's sleigh crossing the sky every 30 seconds, a decorated tree with twinkling lights, falling snow and snowy hills.
 - **Three themes, light and dark** in each (`modes:`): Christmas Starry Night, Christmas Chalet, Christmas Frosted Glass.
 - **Lite versions** — `Christmas Starry Night Lite`, `Christmas Chalet Lite`, `Christmas Frosted Glass Lite`: the same scenery, still (Santa caught in mid-flight, no twinkling, no falling snow). Pick them on wall panels, old tablets or any device where the animation costs too much.
-- **Self-contained**: the scenery is drawn in SVG and embedded in the theme file — no image to copy to `/local/`.
+- **Light to load**: Home Assistant sends every installed theme to every browser each time it opens, so the theme file stays small (43 KiB) and a browser downloads only the scenery it shows, then keeps it in its cache for up to a year. No image to copy to `/local/`.
+- **Light on the device**: the twinkling lights live in small layers of their own above the still tree and fence, so the browser only redraws those.
 - **Headers untouched**: the app header and side panel keep the calm look of ha-neutral, and ha-dashboard-header banners keep their own scenes (they follow the light / dark mode as usual).
 - **Status palette** shared with the ha-* cards, readable on every theme's cards and inner tiles — including where a translucent card sits over the snowy ground, the moon or the tree:
 
@@ -63,6 +64,8 @@ Frosted-glass cards over a wintry gradient, a white glass tree with blue and red
 ## Prerequisites
 
 Home Assistant **2026.12** or later (the scenery uses the page background Home Assistant paints behind every panel since that release). The frosted-glass cards use the CSS `backdrop-filter`; where a browser does not support it, they fall back to a solid translucent color and stay readable.
+
+The scenery images are served by the [jsDelivr](https://www.jsdelivr.com) CDN, straight from the releases of this repository. A device needs **internet access the first time it shows a scene** (another theme or mode, or an update that redraws it); without it, or if the browser has emptied its cache, the theme shows its color gradient instead. jsDelivr therefore sees the IP address of the devices that download the images.
 
 <!-- ha-marketplace:exclude-start -->
 ## Installation
@@ -86,7 +89,7 @@ The Marketplace copies the themes to `/config/themes/`.
 
 ### Manual
 
-1. Copy `themes/christmas.yaml` into your `config/themes/` folder.
+1. Copy `themes/christmas.yaml` from the [latest release](https://github.com/juju35/ha-christmas/releases/latest) into your `config/themes/` folder.
 2. Make sure `configuration.yaml` loads the themes folder:
    ```yaml
    frontend:
@@ -125,12 +128,12 @@ automation:
 
 The theme ships a single file, `themes/christmas.yaml`, defining three themes and their Lite versions, each with a `modes:` block for `light` and `dark`. It sets Home Assistant's own theme variables:
 
-- `ha-panel-background`: the background Home Assistant paints behind every page, as four layers — the tree, the snowy ground, the sky (stars, moon, falling snow and Santa's sleigh) and a gradient. The first three are SVG images embedded as data URIs, animated with SMIL (which browsers run inside background images) except in the Lite versions. `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
+- `ha-panel-background`: the background Home Assistant paints behind every page, in layers — the tree, the snowy ground, the sky (stars, moon, falling snow and Santa's sleigh) and a gradient. All but the gradient are SVG images (the `scenery/` folder), loaded from the jsDelivr CDN at the release in which each last changed, and animated with SMIL (which browsers run inside background images) except in the Lite versions. `lovelace-background` is transparent, so dashboards show the same layer instead of painting a second one;
 - surfaces: `card-background-color`, `ha-card-background`, `secondary-background-color` (inner tiles), `ha-dialog-surface-background`, and `ha-card-backdrop-filter` for the frosted-glass cards;
 - shape, text, accent (`primary-color`), `app-header-*` and `sidebar-*` colors;
 - the color palette (`green-color`, `amber-color`, `blue-color`…, with their `rgb-*` twins) and `success` / `warning` / `error` / `info`, from which Home Assistant derives its state colors.
 
-`themes/christmas.yaml` is generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery and checks that every status color stays readable over it.
+`themes/christmas.yaml` and `scenery/` are generated by `scripts/build_themes.py`, which holds the palettes, draws the scenery (`scripts/scenery.py`, `scripts/chalet.py`) and checks that every status color stays readable over it.
 
 ## License
 

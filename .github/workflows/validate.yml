@@ -46,7 +46,10 @@ jobs:
         run: pip install pyyaml yamllint
 
       - name: Generated theme is up to date and readable over the scenery
-        run: python scripts/build_themes.py --check
+        # The release tags let the build check that each scenery address serves the drawing expected.
+        run: |
+          git fetch --quiet --depth=1 --filter=blob:none origin '+refs/tags/v*:refs/tags/v*'
+          python scripts/build_themes.py --check
 
       - name: Lint themes
         run: |
