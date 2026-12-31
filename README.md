@@ -12,6 +12,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-christmas/main/images/icon.svg" alt="Christmas" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-christmas">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 Animated **Christmas themes** for Home Assistant, in **light and dark**: Santa's sleigh crosses the sky behind every page — dashboards, Settings and side panels — a decorated tree twinkles with baubles, garlands and lights, and snow falls on snowy hills. Three looks — **Starry Night**, **Chalet** and **Frosted Glass** — all designed to match the ha-* cards and their status palette.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-christmas&category=theme)
